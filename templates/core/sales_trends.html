@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Sales trends{% endblock %}
+{% block page_title %}Product sales trends{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Sales trends</h1><p class="muted">Compare the number of units sold each day over the last 30 days.</p></div></div>
+<div class="panel">
+  <form method="get" class="search-form">
+    <select name="product" class="form-control">
+      {% for p in products %}<option value="{{ p.pk }}" {% if selected.pk == p.pk %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+    <button class="button primary">Display graph</button>
+  </form>
+  {% if selected %}<h2>{{ selected.name }}</h2><div class="chart-wrap"><canvas id="productTrend" data-labels="{{ labels|join:',' }}" data-values="{{ values|join:',' }}"></canvas></div>{% else %}<p class="empty">Add products and record sales to see trends.</p>{% endif %}
+</div>
+<div class="content-grid" style="margin-top:18px">
+  <section class="panel"><h2><span class="status green">Most sold</span></h2>{% for p in best_sellers %}<p>{{ p.product__name }} <b>{{ p.units|default:0 }} units</b></p>{% empty %}<p>No sales data yet.</p>{% endfor %}</section>
+  <section class="panel"><h2><span class="status amber">Less sold</span></h2>{% for p in slow_sellers %}<p>{{ p.product__name }} <b>{{ p.units|default:0 }} units</b></p>{% empty %}<p>No sales data yet.</p>{% endfor %}</section>
+</div>
+{% endblock %}

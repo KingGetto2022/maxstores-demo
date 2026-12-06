@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}{% block page_title %}Business overview{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h1>Good day. Here's your business at a glance.</h1><p class="muted">A live snapshot of your Maxs Stores demonstration data.</p></div><div class="date-chip">▣ &nbsp; {{ today|date:"D, d M Y" }}</div></div>
+<div class="stat-grid">
+  <article class="stat-card"><div class="stat-head">Total sales <span class="stat-icon blue">↗</span></div><div class="stat-value">K {{ revenue|floatformat:2 }}</div><div class="stat-foot">Revenue this month</div></article>
+  <article class="stat-card"><div class="stat-head">Gross profit <span class="stat-icon green">⌁</span></div><div class="stat-value">K {{ gross_profit|floatformat:2 }}</div><div class="stat-foot">Before operating expenses</div></article>
+  <article class="stat-card"><div class="stat-head">Net profit <span class="stat-icon purple">◈</span></div><div class="stat-value">K {{ net_profit|floatformat:2 }}</div><div class="stat-foot">After recorded expenses</div></article>
+  <article class="stat-card"><div class="stat-head">Products in catalogue <span class="stat-icon orange">▣</span></div><div class="stat-value">{{ product_count }}</div><div class="stat-foot">{{ stock_units }} units currently in stock</div></article>
+  <article class="stat-card"><div class="stat-head">Pending orders <span class="stat-icon orange">▤</span></div><div class="stat-value">{{ pending_orders }}</div><div class="stat-foot">{{ pending_proofs }} payment proofs awaiting review</div></article>
+  <article class="stat-card"><div class="stat-head">Registered customers <span class="stat-icon blue">♙</span></div><div class="stat-value">{{ customer_count }}</div><div class="stat-foot">Customer accounts created</div></article>
+</div>
+<div class="content-grid">
+  <article class="panel chart-panel"><div class="panel-heading"><div><h2>Sales performance</h2><p class="muted">Daily revenue · last 7 days</p></div><span class="tag">THIS WEEK</span></div><div class="chart-wrap"><canvas id="salesChart" data-labels="{{ chart_labels|join:',' }}" data-values="{{ chart_values|join:',' }}"></canvas></div></article>
+  <article class="panel"><div class="panel-heading"><div><h2>Stock attention</h2><p class="muted">Products at or below alert level</p></div><span class="count-badge">{{ low_stock|length }}</span></div>
+  {% for p in low_stock %}<div class="stock-row"><div class="stock-avatar">{{ p.name|slice:":1"|upper }}</div><div class="stock-info"><b>{{ p.name }}</b><small>{{ p.sku }}</small></div><span class="stock-number {% if p.quantity == 0 %}danger{% endif %}">{{ p.quantity }} left</span></div>{% empty %}<p class="empty">All products are above their low-stock levels.</p>{% endfor %}
+  <a class="text-link" href="{% url 'products' %}">Manage inventory →</a></article>
+</div>
+<div class="content-grid lower-grid">
+  <article class="panel"><div class="panel-heading"><div><h2>Recent sales</h2><p class="muted">Latest transactions recorded</p></div><a class="text-link" href="{% url 'sales' %}">View all →</a></div>
+    <div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th>DATE</th><th>QTY</th><th>AMOUNT</th></tr></thead><tbody>
+    {% for sale in recent_sales %}<tr><td><b>{{ sale.product.name }}</b><small class="sub-cell">{{ sale.product.sku }}</small></td><td>{{ sale.date|date:"d M" }}</td><td>{{ sale.quantity }}</td><td class="amount">K {{ sale.total|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4" class="empty">No sales recorded yet.</td></tr>{% endfor %}
+    </tbody></table></div></article>
+  <article class="panel"><div class="panel-heading"><div><h2>Best sellers</h2><p class="muted">Ranked by units sold</p></div></div>
+  {% for p in top_products %}<div class="rank-row"><span class="rank">{{ forloop.counter|stringformat:"02d" }}</span><div class="rank-info"><b>{{ p.product__name }}</b><small>{{ p.units }} units sold</small></div><strong>K {{ p.revenue|floatformat:2 }}</strong></div>{% empty %}<p class="empty">Sales data will appear here.</p>{% endfor %}</article>
+</div>
+<div class="quick-actions"><div><b>Quick actions</b><span>Keep your operations moving</span></div><a class="button primary" href="{% url 'sale_add' %}">＋ Record a sale</a><a class="button secondary" href="{% url 'product_add' %}">＋ Add product</a><a class="button secondary" href="{% url 'expense_add' %}">＋ Add expense</a><a class="button secondary" href="{% url 'orders_admin' %}">Review orders</a></div>
+{% endblock %}

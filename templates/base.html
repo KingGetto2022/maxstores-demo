@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Maxs Stores{% endblock %} · Business Suite</title>
+  <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+  <script defer src="{% static 'core/js/app.js' %}"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">M</span><span><b>MAXS STORES</b><small>BUSINESS SUITE</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav><a href="{% url 'shop' %}"><span>🛍</span> Customer storefront</a></nav>
+    <nav>
+      <a class="{% if active == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><span>▦</span> Overview</a>
+      <a class="{% if active == 'products' %}active{% endif %}" href="{% url 'products' %}"><span>▣</span> Products & stock</a>
+      <a class="{% if active == 'catalogs' %}active{% endif %}" href="{% url 'catalogs' %}"><span>▤</span> Catalogues</a>
+      <a class="{% if active == 'orders' %}active{% endif %}" href="{% url 'orders_admin' %}"><span>🧾</span> Orders & payment proofs</a>
+      <a class="{% if active == 'customers' %}active{% endif %}" href="{% url 'customers_admin' %}"><span>♙</span> Customers</a>
+      <a class="{% if active == 'sales' %}active{% endif %}" href="{% url 'sales' %}"><span>↗</span> Sales</a><a href="{% url 'sales_trends' %}"><span>▥</span> Sales trends</a>
+      <a class="{% if active == 'expenses' %}active{% endif %}" href="{% url 'expenses' %}"><span>◈</span> Expenses</a>
+      <a class="{% if active == 'reports' %}active{% endif %}" href="{% url 'reports' %}"><span>▤</span> Reports & analytics</a>
+      <a class="{% if active == 'branches' %}active{% endif %}" href="{% url 'branch_stock' %}"><span>⌖</span> Branch stock</a>
+      {% if request.user.is_superuser %}<a class="{% if active == 'team' %}active{% endif %}" href="{% url 'team_management' %}"><span>♙</span> Admin team</a>{% endif %}
+    </nav>
+    <div class="sidebar-bottom"><div class="demo-pill"><i></i> DEMO ENVIRONMENT</div><small>MAXS STORES · 2026</small></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+      <div><span class="eyebrow">BUSINESS MANAGEMENT</span><div class="top-title">{% block page_title %}Overview{% endblock %}</div></div>
+      <div class="top-actions"><span class="offline"><i></i> Offline mode</span><div class="avatar">{{ request.user.username|slice:":2"|upper }}</div></div>
+    </header>
+    {% if messages %}<div class="messages">{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}</div>{% endif %}
+    <section class="page-content">{% block content %}{% endblock %}</section>
+    <footer>MAXS STORES <span>Business visibility, made simple.</span></footer>
+  </main>
+</div>
+</body></html>
